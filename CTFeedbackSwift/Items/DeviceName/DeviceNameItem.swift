@@ -7,6 +7,9 @@ import Foundation
 
 public struct DeviceNameItem: FeedbackItemProtocol {
     var deviceName: String {
+        if let result = _deviceName {
+            return result
+        }
         guard let path = Bundle.platformNamesPlistPath,
               let dictionary = NSDictionary(contentsOfFile: path) as? [String: String]
             else { return "" }
@@ -27,5 +30,11 @@ public struct DeviceNameItem: FeedbackItemProtocol {
         return String(validatingUTF8: machine) ?? "Unknown"
     }
 
+    private var _deviceName: String?
+
     public let isHidden: Bool = false
+
+    init(deviceName: String? = nil) {
+        self._deviceName = deviceName
+    }
 }

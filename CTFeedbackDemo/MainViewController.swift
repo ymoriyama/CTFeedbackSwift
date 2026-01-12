@@ -44,7 +44,8 @@ class MainViewController: UITableViewController {
 
     private func showFeedback() {
         let configuration = FeedbackConfiguration(toRecipients: ["test@example.com"],
-                                                  usesHTML: true)
+                                                  usesHTML: true,
+                                                  deviceName: "iPhone Test Device")
         let controller    = FeedbackViewController(configuration: configuration)
         navigationController?.pushViewController(controller, animated: true)
     }

@@ -27,6 +27,7 @@ public class FeedbackConfiguration {
                 hidesAttachmentCell: Bool = false,
                 hidesAppInfoSection: Bool = false,
                 usesHTML: Bool = false,
+                deviceName: String? = nil,
                 appName: String? = nil) {
         self.subject = subject
         self.additionalDiagnosticContent = additionalDiagnosticContent
@@ -38,6 +39,7 @@ public class FeedbackConfiguration {
                                                   hidesUserEmailCell: hidesUserEmailCell,
                                                   hidesAttachmentCell: hidesAttachmentCell,
                                                   hidesAppInfoSection: hidesAppInfoSection,
+                                                  deviceName: deviceName,
                                                   appName: appName)
     }
 }

@@ -16,6 +16,7 @@ public class FeedbackItemsDataSource {
                 hidesUserEmailCell: Bool = true,
                 hidesAttachmentCell: Bool = false,
                 hidesAppInfoSection: Bool = false,
+                deviceName: String? = nil,
                 appName: String? = nil) {
         sections.append(FeedbackItemsSection(title: CTLocalizedString("CTFeedback.UserDetail"),
                                              items: [UserEmailItem(isHidden: hidesUserEmailCell)]))
@@ -23,7 +24,7 @@ public class FeedbackItemsDataSource {
         sections.append(FeedbackItemsSection(title: CTLocalizedString("CTFeedback.AdditionalInfo"),
                                              items: [AttachmentItem(isHidden: hidesAttachmentCell)]))
         sections.append(FeedbackItemsSection(title: CTLocalizedString("CTFeedback.DeviceInfo"),
-                                             items: [DeviceNameItem(),
+                                             items: [DeviceNameItem(deviceName: deviceName),
                                                      SystemVersionItem()]))
         sections.append(FeedbackItemsSection(title: CTLocalizedString("CTFeedback.AppInfo"),
                                              items: [AppNameItem(isHidden: hidesAppInfoSection, name: appName),
