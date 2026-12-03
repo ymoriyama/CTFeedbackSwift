@@ -24,6 +24,13 @@ func CTLocalizedString(_ key: String) -> String {
     return key
 }
 
+/// Returns true if the host app's Info.plist contains a non-empty value for the given usage description key.
+/// Accessing a protected resource without its usage description terminates the app, so check this beforehand.
+func hasUsageDescription(_ key: String) -> Bool {
+    guard let value = Bundle.main.object(forInfoDictionaryKey: key) as? String else { return false }
+    return !value.isEmpty
+}
+
 func getMediaFromImagePickerInfo(_ info: [String : Any]) -> Media? {
     let imageType = kUTTypeImage as String
     let movieType = kUTTypeMovie as String

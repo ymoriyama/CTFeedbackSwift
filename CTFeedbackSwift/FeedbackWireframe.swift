@@ -6,6 +6,7 @@
 import UIKit
 import MobileCoreServices
 import MessageUI
+import PhotosUI
 
 protocol FeedbackWireframeProtocol {
     func showTopicsView(with service: FeedbackEditingServiceProtocol)
@@ -71,7 +72,15 @@ extension FeedbackWireframe: FeedbackWireframeProtocol {
         let alertController = UIAlertController(title: .none,
                                                 message: .none,
                                                 preferredStyle: .actionSheet)
-        if UIImagePickerController.isSourceTypeAvailable(.photoLibrary) {
+        if #available(iOS 14, *) {
+            // PHPickerViewController runs out of process and requires no photo library permission.
+            alertController.addAction(
+                UIAlertAction(title: CTLocalizedString("CTFeedback.PhotoLibrary"),
+                              style: .default) { _ in
+                    self.showPhotoPicker()
+                })
+        } else if UIImagePickerController.isSourceTypeAvailable(.photoLibrary),
+                  hasUsageDescription("NSPhotoLibraryUsageDescription") {
             alertController.addAction(
                 UIAlertAction(title: CTLocalizedString("CTFeedback.PhotoLibrary"),
                               style: .default) { _ in
@@ -84,7 +93,9 @@ extension FeedbackWireframe: FeedbackWireframeProtocol {
                     }
                 })
         }
-        if UIImagePickerController.isSourceTypeAvailable(.camera) {
+        // Without NSCameraUsageDescription, accessing the camera terminates the app, so hide the option.
+        if UIImagePickerController.isSourceTypeAvailable(.camera),
+           hasUsageDescription("NSCameraUsageDescription") {
             alertController.addAction(
                 UIAlertAction(title: CTLocalizedString("CTFeedback.Camera"),
                               style: .default) { _ in
@@ -166,7 +177,12 @@ private extension FeedbackWireframe {
     func showImagePicker(sourceType: UIImagePickerController.SourceType) {
         let imagePicker = UIImagePickerController()
         imagePicker.sourceType = sourceType
-        imagePicker.mediaTypes = [kUTTypeImage as String, kUTTypeMovie as String]
+        // Recording a movie with the camera also requires NSMicrophoneUsageDescription.
+        if sourceType == .camera && !hasUsageDescription("NSMicrophoneUsageDescription") {
+            imagePicker.mediaTypes = [kUTTypeImage as String]
+        } else {
+            imagePicker.mediaTypes = [kUTTypeImage as String, kUTTypeMovie as String]
+        }
         imagePicker.allowsEditing = false
         imagePicker.delegate = imagePickerDelegate
         imagePicker.modalPresentationStyle = .formSheet
@@ -175,6 +191,16 @@ private extension FeedbackWireframe {
         presentation?.sourceView = viewController?.view
         presentation?.sourceRect = viewController?.view.frame ?? CGRect.zero
         viewController?.present(imagePicker, animated: true)
+    }
+
+    @available(iOS 14, *)
+    func showPhotoPicker() {
+        var configuration = PHPickerConfiguration()
+        configuration.filter = .any(of: [.images, .videos])
+        configuration.selectionLimit = 1
+        let picker = PHPickerViewController(configuration: configuration)
+        picker.delegate = imagePickerDelegate as? PHPickerViewControllerDelegate
+        viewController?.present(picker, animated: true)
     }
 
     func showPhotoLibraryAuthorizingAlert() {

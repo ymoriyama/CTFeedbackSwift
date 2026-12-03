@@ -10,6 +10,8 @@ import UIKit
 import Dispatch
 import MessageUI
 import Photos
+import PhotosUI
+import MobileCoreServices
 
 open class FeedbackViewController: UITableViewController {
     public var mailComposeDelegate:           MFMailComposeViewControllerDelegate?
@@ -262,6 +264,44 @@ let info = convertFromUIImagePickerControllerInfoKeyDictionary(info)
 
     public func imagePickerControllerDidCancel(_ picker: UIImagePickerController) {
         wireframe.dismiss(completion: .none)
+    }
+}
+
+@available(iOS 14, *)
+extension FeedbackViewController: PHPickerViewControllerDelegate {
+    public func picker(_ picker: PHPickerViewController, didFinishPicking results: [PHPickerResult]) {
+        wireframe.dismiss(completion: .none)
+        guard let provider = results.first?.itemProvider else { return }
+
+        let movieType = kUTTypeMovie as String
+        if provider.hasItemConformingToTypeIdentifier(movieType) {
+            provider.loadFileRepresentation(forTypeIdentifier: movieType) { [weak self] url, _ in
+                // The provided file is deleted when this handler returns, so copy it to a temporary location.
+                let media = url.flatMap { url -> Media? in
+                    let copiedURL = FileManager.default.temporaryDirectory
+                        .appendingPathComponent(UUID().uuidString)
+                        .appendingPathExtension(url.pathExtension)
+                    guard (try? FileManager.default.copyItem(at: url, to: copiedURL)) != nil else { return .none }
+                    return getMediaFromURL(copiedURL)
+                }
+                DispatchQueue.main.async { self?.attachPickedMedia(media) }
+            }
+        } else if provider.canLoadObject(ofClass: UIImage.self) {
+            provider.loadObject(ofClass: UIImage.self) { [weak self] object, _ in
+                let media = (object as? UIImage).map { Media.image($0) }
+                DispatchQueue.main.async { self?.attachPickedMedia(media) }
+            }
+        } else {
+            wireframe.showUnknownErrorAlert()
+        }
+    }
+
+    private func attachPickedMedia(_ media: Media?) {
+        if let media = media {
+            feedbackEditingService.update(attachmentMedia: media)
+        } else {
+            wireframe.showUnknownErrorAlert()
+        }
     }
 }
 
